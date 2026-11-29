@@ -49,7 +49,9 @@
       { "type": "file", "value": "操作步骤.md" },
       { "type": "file", "value": "_gate_preview.html" },
       { "type": "file", "value": "__probe_copy.txt" },
-      { "type": "file", "value": "package-lock.json" }
+      { "type": "file", "value": "package-lock.json" },
+      { "type": "glob", "value": "pages/customer/**" },
+      { "type": "glob", "value": "pages/merchant/**" }
     ],
     "include": []
   },

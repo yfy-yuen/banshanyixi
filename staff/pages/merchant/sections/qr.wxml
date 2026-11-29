@@ -1,6 +1,6 @@
     <view>
-      <view class="qr-card" wx:for="{{['alipay','wechat']}}" wx:for-item="ch" wx:key="*this">
-        <view class="qn">{{ch==='alipay'?'支付宝收款码':'微信收款码'}}</view>
+      <view class="qr-card" wx:for="{{['wechat']}}" wx:for-item="ch" wx:key="*this">
+        <view class="qn">微信收款码</view>
         <image wx:if="{{qrMap[ch]}}" class="qr-img" src="{{qrMap[ch]}}" mode="aspectFit" />
         <view wx:else class="qt">尚未上传收款码</view>
         <input class="ipt" placeholder="粘贴收款码图片地址" placeholder-class="ph-light" value="{{qrMap[ch]}}" data-ch="{{ch}}" bindinput="onQrInput" />

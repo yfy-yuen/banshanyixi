@@ -16,9 +16,9 @@ const ROOM_MAJIANG = ['2', '3'];
 /* 老板身份现已改为云端 staff.openid(OPENID) 静默判定（见 app.js initRole + 云函数 whoami），
  * 不再依赖此处硬编码的匿名 uid。该常量已弃用，保留说明以免误用。 */
 
-/* 老板一次性注册解锁码：开门页长按印章（隐藏入口）输入此码 → 云函数 bindBoss 把当前微信 OPENID
- * 写入 staff(role:manager)，之后全自动识别，无需再输。与云端正式途径并存。 */
-const BOSS_CODE = 'Boss8888';
+/* 老板一次性注册解锁码（2026-11-29 上架合规整改）：
+ * 明文常量已从前端移除，前端代码包不再包含任何解锁码；校验统一在云函数 dataApi 的 bindBoss 进行。
+ * 开门页长按印章输入 → 云函数比对，成功后写入 staff(role:manager)，之后按 OPENID 自动识别。 */
 
 /* ⚠️⚠️ 受保护常量（绝对禁止改）：开门视频源 + 封面。
  * 用户 2026-08-17 深夜确认开门视频（H.264 编码、黑屏已修复）效果满意并【锁死】：
@@ -85,4 +85,4 @@ function canSelfEditPreorder(date) {
 const fmt = (n) => '¥' + Number(n || 0).toFixed(2);
 const genId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-module.exports = { ENV, REGION, ROOMS, ROOM_CAP, ROOM_CAP_RANGE, ROOM_MAJIANG, BOSS_CODE, CATS, fmt, genId, GATE_VIDEO_SRC, GATE_VIDEO_POSTER, RESERVE_TPL_ID, STORE_ADDR, STORE_PHONE, STORE_LAT, STORE_LNG, STORE_NAME, LICENSE_INFO, PREORDER_LOCK_DAYS, canSelfEditPreorder };
+module.exports = { ENV, REGION, ROOMS, ROOM_CAP, ROOM_CAP_RANGE, ROOM_MAJIANG, CATS, fmt, genId, GATE_VIDEO_SRC, GATE_VIDEO_POSTER, RESERVE_TPL_ID, STORE_ADDR, STORE_PHONE, STORE_LAT, STORE_LNG, STORE_NAME, LICENSE_INFO, PREORDER_LOCK_DAYS, canSelfEditPreorder };

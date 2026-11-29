@@ -8,10 +8,10 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const _ = db.command;
 
-// 老板一次性注册解锁码。
-// 2026-11-12 安全加固：优先读云函数控制台环境变量 BOSS_CODE（前端包里读不到），
-// 未配置时才退回内置值，保证存量部署仍可解锁；上线后建议在控制台设置环境变量并改掉内置值。
-const BOSS_CODE = process.env.BOSS_CODE || 'Boss8888';
+// 老板一次性注册解锁码（2026-11-29 上架合规整改）。
+// 前端代码包已彻底移除该值，仅云端持有；优先读云函数环境变量 BOSS_CODE，
+// 未配置时使用随云函数部署的内置值（云函数代码不随小程序包下发，反编译无法获取）。
+const BOSS_CODE = process.env.BOSS_CODE || 'Aa837739';
 
 // 订阅消息模板 ID：云端 confirmReservation 发送侧读取。
 // 优先用控制台云函数环境变量 RESERVE_TPL_ID（可在不改动代码的情况下覆盖），
@@ -131,6 +131,27 @@ function tsOf(v) {
   return new Date(v).getTime();
 }
 
+/* 用户文本安全检测（2026-11-29 上架合规）：顾客/店员填写的称呼、备注会展示给他人，写库前过内容安全。
+ * 容错：接口未开通 / 调用异常 / 版本不兼容时只记日志并放行，绝不因检测故障阻断预订与下单；
+ * 仅当接口明确判定 risky 时才拒绝写入。 */
+async function checkTextSafe(text, openid) {
+  const s = String(text || '').trim();
+  if (!s) return true;
+  try {
+    const r = await cloud.openapi.security.msgSecCheck({
+      content: s.slice(0, 2500), version: 2, scene: 2, openid: openid || '',
+    });
+    if (!r || r.errCode) return true; // 接口不可用：放行，不阻断业务
+    return !(r.result && r.result.suggest === 'risky');
+  } catch (e) {
+    console.warn('[msgSecCheck] 接口不可用，放行：', e.message);
+    return true;
+  }
+}
+function joinText(parts) {
+  return (parts || []).map((v) => String(v == null ? '' : v).trim()).filter(Boolean).join('\n');
+}
+
 // 生成 6 位同桌邀请码（大写字母+数字，剔除易混字符 0/O/1/I）
 function genInviteCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -172,36 +193,11 @@ async function runDailyCron() {
     }
   } catch (e) { console.warn('[cron sweep outer]', e.message); }
 
-  // 2. 到店双发提醒（提前 1 天 + 提前 2 小时）
-  try {
-    await ensureCol('reservations');
-    const now = Date.now();
-    const list = (await db.collection('reservations').where({ status: 'confirmed' }).limit(1000).get()).data || [];
-    for (const r of list) {
-      const serve = serveAtOf(r.date, r.mealTime, r.expectedArrival).getTime();
-      const dayBefore = serve - 24 * 3600 * 1000;
-      const twoHour = serve - 2 * 3600 * 1000;
-      let which = '';
-      if (!r.reminded1 && now >= dayBefore && now <= dayBefore + 24 * 3600 * 1000) which = 'reminded1';
-      else if (!r.reminded2 && now >= twoHour && now <= twoHour + 6 * 3600 * 1000) which = 'reminded2';
-      if (which && tplId) {
-        try {
-          await cloud.openapi.subscribeMessage.send({
-            touser: r._openid,
-            templateId: tplId,
-            data: {
-              date1: { value: String(r.date || '') },
-              number2: { value: Number(r.partySize) || 0 },
-              thing3: { value: '半山一席私宴' },
-              thing4: { value: r.roomNo ? r.roomNo + ' 号包厢' : '敬请期待' },
-            },
-          });
-          await db.collection('reservations').doc(r._id).update({ data: { [which]: true } });
-          sent++;
-        } catch (e) { console.warn('[cron remind]', e.message); }
-      }
-    }
-  } catch (e) { console.warn('[cron remind outer]', e.message); }
+  // 2. 到店提醒（2026-11-29 上架合规停用）
+  // 一次性订阅消息仅允许下发 1 条，「预订成功」通知已在 confirmReservation / rejectReservation 发送；
+  // 原「提前 1 天 + 提前 2 小时」双发会让第二条必然失败且场景不符，故停用。
+  // 如需恢复，请改用长期订阅或另配独立模板，并同步调整前端 requestSubscribeMessage 的授权次数。
+  // sent 保持 0，定时任务其余两段（清过期申请 / 清零售罄标记）照常执行。
 
   // 3. 每日开门清零售罄/限定标记
   try {
@@ -563,6 +559,9 @@ exports.main = async (event) => {
       case 'saveBooking': {
         if (!(await isStaffOf())) return { error: '无权限' };
         const b = p.booking || {};
+        if (!(await checkTextSafe(joinText([b.guest_name, b.note]), openid))) {
+          return { error: '填写内容含不适当文字，请修改后再保存' };
+        }
         const data = {
           room_id: b.room_id, date: b.date, slot: b.slot, type: b.type,
           dishes: b.dishes, guest_name: b.guest_name, guest_phone: b.guest_phone, note: b.note,
@@ -668,6 +667,9 @@ exports.main = async (event) => {
         if (!ps || ps < 1) return { error: '请填写有效人数' };
         if (!/^1[3-9]\d{9}$/.test(p.contactPhone || '')) return { error: '请填写正确的 11 位手机号' };
         if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date || '')) return { error: '请选择日期' };
+        if (!(await checkTextSafe(joinText([p.guestName, p.note, p.orderNote]), openid))) {
+          return { error: '填写内容含不适当文字，请修改后再提交' };
+        }
         // 时间口径（结论 #G）：顾客填「预计到达时间」，推导 mealTime/slot，不再二选一午晚市
         const arrival = (p.expectedArrival && /^\d{1,2}:\d{2}$/.test(p.expectedArrival)) ? p.expectedArrival : '';
         const mealTime = p.mealTime === 'dinner' ? 'dinner' : (p.mealTime === 'lunch' ? 'lunch' : (slotOf(arrival) || 'lunch'));
@@ -965,8 +967,8 @@ exports.main = async (event) => {
           }))._id;
         }
 
-        // 订阅消息通知顾客（结论 #3/#21：确认即发「预订成功」推送；到店前提醒由定时任务 pushReminders 补发）
-        // 2026-11-12：只在顾客点了「允许」时发送；老数据无此字段仍按原行为发送，避免存量预订漏通知。
+        // 订阅消息通知顾客（2026-11-29 合规：一次性订阅只下发这 1 条「预订成功」推送）
+        // 只在顾客点了「允许」时发送；老数据无此字段仍按原行为发送，避免存量预订漏通知。
         try {
           if (tplId && r.subscribeOk !== false) {
             await cloud.openapi.subscribeMessage.send({
@@ -1119,38 +1121,11 @@ exports.main = async (event) => {
         return { data: { ok: n > 0, count: n } };
       }
 
-      /* ===== 到店双发提醒（结论 #3）：定时任务调用，提前 1 天 / 提前 2 小时各发一次 ===== */
+      /* ===== 到店提醒（2026-11-29 上架合规停用，保留 action 以免旧定时任务调用报错） ===== */
       case 'pushReminders': {
-        if ((await roleOf()) !== 'manager') return { error: '无权限' };
-        await ensureCol('reservations');
-        const now = Date.now();
-        const list = (await db.collection('reservations').where({ status: 'confirmed' }).limit(1000).get()).data || [];
-        let sent = 0;
-        for (const r of list) {
-          const serve = serveAtOf(r.date, r.mealTime, r.expectedArrival).getTime();
-          const dayBefore = serve - 24 * 3600 * 1000;
-          const twoHour = serve - 2 * 3600 * 1000;
-          // 宽松窗口：未发且「已进入该提醒时点 ~ 之后 24h」内都补发，避免定时任务抖动/漏跑吞掉提醒
-          let which = '';
-          if (!r.reminded1 && now >= dayBefore && now <= dayBefore + 24 * 3600 * 1000) which = 'reminded1';
-          else if (!r.reminded2 && now >= twoHour && now <= twoHour + 6 * 3600 * 1000) which = 'reminded2';
-          if (which && tplId) {
-            try {
-              await cloud.openapi.subscribeMessage.send({
-                touser: r._openid, templateId: tplId,
-                data: {
-                  date1: { value: String(r.date || '') },
-                  number2: { value: Number(r.partySize) || 0 },
-                  thing3: { value: '半山一席私宴' },
-                  thing4: { value: r.roomNo ? r.roomNo + ' 号包厢' : '敬请期待' },
-                },
-              });
-              await db.collection('reservations').doc(r._id).update({ data: { [which]: true } });
-              sent++;
-            } catch (e) { console.warn('[remind]', e.message); }
-          }
-        }
-        return { data: { sent } };
+        // 一次性订阅只允许下发 1 条，成功通知已由 confirmReservation / rejectReservation 发送。
+        // 保留此 case 返回 0：历史定时任务若仍指向本 action 不会报错、也不会重复推送。
+        return { data: { sent: 0, disabled: true } };
       }
 
       /* ===== 每日开门清零售罄标记（结论 #18尾）：定时任务调用，重置 dishes.soldOut/limited ===== */
