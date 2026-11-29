@@ -145,8 +145,8 @@
         </view>
       </view>
     </scroll-view>
+    <view wx:if="{{marketTip}}" class="muted" style="font-size:12px;color:#a04538;margin:8px 0;">{{marketTip}}，当前合计仅固定价菜小计</view>
     <view class="cart-foot">
-      <view wx:if="{{marketTip}}" class="muted" style="width:100%;font-size:12px;color:#a04538;">{{marketTip}}，当前合计仅固定价菜小计</view>
       <view class="cart-foot-sum">合计 <text class="price-red">{{cartTotalText}}</text></view>
       <view wx:if="{{!locked}}" class="btn btn-checkout" catchtap="goConfirm">去结算</view>
     </view>

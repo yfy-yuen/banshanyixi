@@ -194,6 +194,7 @@
   border-radius: 1998rpx; padding: 24rpx 52rpx;
   font-size: 30rpx; letter-spacing: 2rpx;
   box-shadow: 0 4rpx 16rpx var(--shadow);
+  flex-shrink: 0; white-space: nowrap;
 }
 .btn-checkout.disabled { background: #b8b2a6; }
 .lock-bar {
@@ -249,7 +250,7 @@
 .cl-price { color: var(--cinnabar); font-size: 30rpx; font-weight: 500; min-width: 108rpx; text-align: right; }
 .cl-del { font-size: 24rpx; color: var(--muted); padding: 8rpx 4rpx; }
 .cart-foot {
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
   margin-top: 16rpx; padding-top: 24rpx; border-top: 2rpx solid var(--border);
 }
 .cart-foot-sum { font-size: 28rpx; color: var(--ink); }
@@ -323,7 +324,7 @@
 .is-tablet .ttl { font-size: 66.0rpx; font-weight: 500; color: var(--ink); letter-spacing: 4.4rpx; }
 .is-tablet .badge { font-size: 48.4rpx; padding: 4.4rpx 35.2rpx; border-radius: 4395.6rpx; border: 4.4rpx solid; }
 .is-tablet .desc { font-size: 52.8rpx; color: var(--muted); margin-top: 22.0rpx; }
-.is-tablet .step .minus, .step .plus { width: 114.4rpx; height: 114.4rpx; border-radius: 50%; text-align: center; line-height: 114.4rpx; font-size: 70.4rpx; }
+.is-tablet .step .minus, .is-tablet .step .plus { width: 114.4rpx; height: 114.4rpx; border-radius: 50%; text-align: center; line-height: 114.4rpx; font-size: 70.4rpx; }
 .is-tablet .step .n { min-width: 88.0rpx; text-align: center; font-size: 61.6rpx; }
 .is-tablet .bag { position: relative;
   width: 202.4rpx; height: 202.4rpx;
