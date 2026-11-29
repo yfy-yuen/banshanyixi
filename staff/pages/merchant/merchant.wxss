@@ -400,8 +400,9 @@
 .ord-filter .chip-rail { margin-bottom: 10rpx; }
 .ord-filter .chip { margin-bottom: 8rpx; }
 .ord-kw {
+  display: block;
   width: 100%; box-sizing: border-box;
-  padding: 16rpx 20rpx; margin-bottom: 12rpx;
+  padding: 18rpx 12rpx; margin-bottom: 12rpx;
   border: 2rpx solid var(--border); border-radius: 18rpx;
   background: var(--card); color: var(--ink); font-size: 25rpx;
 }
@@ -417,6 +418,6 @@
 
 .is-tablet .flt-label { width: 92rpx; font-size: 34rpx; }
 .is-tablet .ord-filter .chip { font-size: 38rpx; padding: 16rpx 34rpx; }
-.is-tablet .ord-kw { font-size: 40rpx; padding: 22rpx 28rpx; }
+.is-tablet .ord-kw { font-size: 40rpx; padding: 24rpx 18rpx; }
 .is-tablet .ord-hit { font-size: 34rpx; }
 .is-tablet .ord-clear { font-size: 32rpx; }
