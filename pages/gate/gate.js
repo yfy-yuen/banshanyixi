@@ -2,7 +2,7 @@
 // ⚠️ 受保护：除非用户在下一条指令中明确点名要改 GATE_REFRESH_MS / 开门时间，否则任何指令（含"自规划内容"）都不得修改本值。
 const GATE_REFRESH_MS = 1 * 60 * 1000;
 
-const { bindBoss } = require('../../utils/api');
+const { bindBoss, warmDishes } = require('../../utils/api');
 const { GATE_VIDEO_SRC, GATE_VIDEO_POSTER } = require('../../utils/config');
 
 Page({
@@ -91,6 +91,9 @@ Page({
   enter() {
     if (this.data.open) return;
     wx.setStorageSync('gateShownAt', Date.now());
+    // 动画期间后台预拉菜品（方案B）：与开门视频并行，播完进菜单即命中缓存秒显。
+    // fire-and-forget，不阻塞动画、不改视频时序；失败静默，菜单页会自行现拉兜底。
+    warmDishes();
     if (this.data.fallbackMode) {
       wx.switchTab({ url: '/pages/mine/mine' });
       return;

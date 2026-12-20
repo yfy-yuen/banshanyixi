@@ -30,6 +30,40 @@ async function callApi(action, payload, attempt = 0) {
   }
 }
 
+/* ===== 菜品缓存（2026-12-21：动画期间预加载，进菜单秒显）=====
+ * 内存缓存仅本次小程序进程有效。开门动画播放时 gate.enter() 调 warmDishes() 拉一次，
+ * 顾客进菜单页 loadDishes() 直接读缓存 → 不再现拉 156 道菜，消除"进去转圈"。
+ * - TTL 60s：覆盖「入席→进菜单」窗口，又不会让今日时价旧太久；命中后后台静默刷新供下次用新价。
+ * - 失败回退：预拉/现拉失败但有旧缓存 → 用旧缓存，绝不白屏；网络恢复后下次进页面自愈。
+ * - 去重：_dishInFlight 保证动画与菜单页不会各拉一次。
+ * - 不涉及云函数 / 金额链：时价结算仍由 submitOrder 云端按 dishId 复核，显示缓存不影响账。
+ */
+let _dishCache = null;
+let _dishFetchedAt = 0;
+let _dishInFlight = null;
+const DISH_CACHE_TTL = 60 * 1000;
+
+// 真正拉一次并写缓存（沿用原 loadDishes 口径：过滤下架）
+function fetchDishesFresh() {
+  return callApi('dishes').then((data) => {
+    const list = (data || []).filter((d) => d.available !== false);
+    _dishCache = list;
+    _dishFetchedAt = Date.now();
+    return list;
+  });
+}
+
+// 动画期间预拉：进行中则复用，缓存新鲜则跳过；失败静默（不影响动画播放）
+function warmDishes() {
+  if (!_dishInFlight) {
+    if (_dishCache && Date.now() - _dishFetchedAt < DISH_CACHE_TTL) return Promise.resolve(_dishCache);
+    _dishInFlight = fetchDishesFresh()
+      .catch(() => null)
+      .then((v) => { _dishInFlight = null; return v; });
+  }
+  return _dishInFlight;
+}
+
 /* ===== 身份 / 角色 ===== */
 // 静默取当前微信身份与角色（OPENID 由云函数上下文自动附带）
 async function whoami() {
@@ -46,9 +80,23 @@ async function ownerBoot() {
 
 /* ===== 顾客端 ===== */
 // 读取可点菜品（公开接口，过滤下架）
+// 命中新鲜缓存 → 秒显并后台静默刷新；缓存失效 → 等动画预拉结果或现拉；失败 → 退回旧缓存。
 async function loadDishes() {
-  const data = await callApi('dishes');
-  return (data || []).filter((d) => d.available !== false);
+  if (_dishCache && Date.now() - _dishFetchedAt < DISH_CACHE_TTL) {
+    // 后台静默刷新，供下次进页面拿到新价/新售罄状态；不阻塞本次显示
+    fetchDishesFresh().catch(() => {});
+    return _dishCache;
+  }
+  // 动画预拉还在进行 → 等它，避免重复请求
+  const warmed = await warmDishes();
+  if (warmed) return warmed;
+  // 预拉失败 → 现拉兜底；仍失败但有旧缓存 → 用旧缓存，绝不白屏
+  try {
+    return await fetchDishesFresh();
+  } catch (e) {
+    if (_dishCache) return _dishCache;
+    throw e;
+  }
 }
 
 // 提交订单（走独立 submitOrder 云函数）
@@ -255,7 +303,7 @@ async function applyAiTags(items) {
 }
 
 module.exports = {
-  loadDishes, submitOrder, getOrdersByRoom, getOrderCount, getOrdersByRoomName,
+  loadDishes, warmDishes, submitOrder, getOrdersByRoom, getOrderCount, getOrdersByRoomName,
   whoami, bindBoss, ownerBoot,
   getMerchantOrders, settleOrder, clearOrder, setOrderItemPrice, listReceipts, pushReminders, resetDailyFlags,
   getDishesAdmin, saveDish, batchSetPrices, deleteDish, getPaymentQrcodes, saveQr, callApi,
