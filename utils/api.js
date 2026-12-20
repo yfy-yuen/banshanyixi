@@ -12,6 +12,7 @@ const NO_RETRY_ACTIONS = [
   'genInvite', 'resetInvite', 'removeCompanion', 'joinByInvite', 'publishSession',
   'confirmReservation', 'rejectReservation', 'updateReservationDishes', 'closeSession',
   'sweepPending', 'markArrived', 'pushReminders', 'resetDailyFlags', 'saveKitchenManual',
+  'tagLibrarySave', 'tagLibraryToggle', 'aiApplyTags',
 ];
 
 // 统一调用 dataApi 云函数；result.error 视为业务失败并抛错
@@ -232,6 +233,27 @@ async function sessionsAdmin() {
   return (await callApi('sessionsAdmin')) || [];
 }
 
+/* ===== 标签库（2026-12-21，商家后台轻量入口） ===== */
+async function getTagLibrary() {
+  return (await callApi('tagLibraryList')) || [];
+}
+async function saveTagLib(id, tag) {
+  return await callApi('tagLibrarySave', { id, tag });
+}
+async function toggleTagLib(id) {
+  return await callApi('tagLibraryToggle', { id });
+}
+// AI 预贴：建议来自独立云函数 aiTag（只返回建议，不写库）
+async function aiSuggestTags(dishes, tagLib) {
+  const { result } = await wx.cloud.callFunction({ name: 'aiTag', data: { dishes, tagLib } });
+  if (!result || result.error) throw new Error((result && result.error) || 'AI 建议失败');
+  return result.data || {};
+}
+// 老板确认后应用：云端只局部写 tagAttrs，不碰 tags/价格/订单
+async function applyAiTags(items) {
+  return await callApi('aiApplyTags', { items });
+}
+
 module.exports = {
   loadDishes, submitOrder, getOrdersByRoom, getOrderCount, getOrdersByRoomName,
   whoami, bindBoss, ownerBoot,
@@ -241,4 +263,5 @@ module.exports = {
   listSessions, sessionDetail, submitReservation, myReservations, getReservation, savePreorder, staffSavePreorder, cancelReservation, markArrived,
   publishSession, listReservations, confirmReservation, rejectReservation, closeSession, sessionsAdmin, updateReservationDishes, sweepPending,
   genInvite, resetInvite, removeCompanion, joinByInvite, roomAccess,
+  getTagLibrary, saveTagLib, toggleTagLib, aiSuggestTags, applyAiTags,
 };

@@ -2,6 +2,7 @@ const { CATS, fmt, ROOMS } = require('../../../utils/config');
 const { detectTablet } = require('../../../utils/tablet');
 const {
   getMerchantOrders, settleOrder, clearOrder, setOrderItemPrice, listReceipts, pushReminders, resetDailyFlags, getDishesAdmin, saveDish, batchSetPrices, deleteDish, getPaymentQrcodes, saveQr, callApi, sweepPending,
+  getTagLibrary, saveTagLib, toggleTagLib, aiSuggestTags, applyAiTags,
 } = require('../../../utils/api');
 
 // 云函数读出的 serverDate 经 JSON 序列化是 UTC ISO，直接切字符串会比北京时间慢 8 小时；
@@ -200,6 +201,9 @@ module.exports = {
     showPrice: false, priceMode: 'price', priceOrderId: '', priceOrderItems: [], priceIdx: 0,
     priceForm: { name: '', unitPrice: '', qty: '1' },
     tagOptions: ['招牌', '辣', '素', '时令'],
+    // 标签库（2026-12-21）：入口就是一个按钮 + 一个弹窗，不新增页面/子视图
+    tagLib: [], showTagLib: false, tagDraft: { id: '', name: '', options: '' },
+    tagSuggest: [], tagSuggestChecked: 0, aiBusy: false,
     staffList: [], requests: [],
     mView: 'dishes',   // 菜品 tab 内的子视图：dishes 菜品 | price 今日时价 | rooms 包厢
     mRooms: [],
@@ -555,13 +559,13 @@ module.exports = {
     const id = e.currentTarget.dataset.id;
     let edit;
     if (id === '__new__') {
-      edit = { name: '', category: CATS[0], price: '', image: '', description: '', specs: [], tags: [], soldOut: false, limited: false, pricing: 'fixed', portions: [] };
+      edit = { name: '', category: CATS[0], price: '', image: '', description: '', specs: [], tags: [], tagAttrs: {}, soldOut: false, limited: false, pricing: 'fixed', portions: [] };
     } else {
       const d = this.data.mDishes.find((x) => x.id === id);
       const known = ['招牌', '辣', '素', '时令'];
       const rawPortions = (d.portions && typeof d.portions === 'object' && !Array.isArray(d.portions)) ? d.portions : {};
       const portions = Object.keys(rawPortions).map((k) => ({ mat: k, amt: String(rawPortions[k]) }));
-      edit = { name: d.name, category: d.category, price: String(d.price), image: d.image || '', description: d.description || '', specs: d.specs || [], tags: (d.tags || []).filter((t) => known.indexOf(t) >= 0), soldOut: !!d.soldOut, limited: !!d.limited, pricing: d.pricing === 'market' ? 'market' : 'fixed', portions };
+      edit = { name: d.name, category: d.category, price: String(d.price), image: d.image || '', description: d.description || '', specs: d.specs || [], tags: (d.tags || []).filter((t) => known.indexOf(t) >= 0), tagAttrs: (d.tagAttrs && typeof d.tagAttrs === 'object' && !Array.isArray(d.tagAttrs)) ? d.tagAttrs : {}, soldOut: !!d.soldOut, limited: !!d.limited, pricing: d.pricing === 'market' ? 'market' : 'fixed', portions };
     }
     this.setData({ showEdit: true, editId: id, edit, catsIndex: Math.max(0, CATS.indexOf(edit.category)) });
   },
@@ -575,6 +579,93 @@ module.exports = {
     const next = cur.indexOf(t) >= 0 ? cur.filter((x) => x !== t) : cur.concat(t);
     this.setData({ 'edit.tags': next });
   },
+
+  /* ===== 标签库：一个按钮 + 一个弹窗，不新增页面/子视图 ===== */
+  async openTagLib() {
+    this.setData({ showTagLib: true });
+    try { this.setData({ tagLib: (await getTagLibrary()) || [] }); } catch (e) { /* 集合首次为空属正常 */ }
+  },
+  closeTagLib() { this.setData({ showTagLib: false, tagDraft: { id: '', name: '', options: '' } }); },
+  onTagDraft(e) { this.setData({ ['tagDraft.' + e.currentTarget.dataset.field]: e.detail.value || '' }); },
+  async saveTagLibItem() {
+    const d = this.data.tagDraft;
+    const name = String(d.name || '').trim();
+    if (!name) { wx.showToast({ title: '请填标签名', icon: 'none' }); return; }
+    const options = String(d.options || '').split(/[，,、/]/).map((x) => x.trim()).filter(Boolean);
+    if (!options.length) { wx.showToast({ title: '请填可选值', icon: 'none' }); return; }
+    wx.showLoading({ title: '保存中' });
+    try {
+      await saveTagLib(d.id || '__new__', { name, options, order: (this.data.tagLib || []).length });
+      this.setData({ tagDraft: { id: '', name: '', options: '' }, tagLib: (await getTagLibrary()) || [] });
+      wx.showToast({ title: '已保存', icon: 'success' });
+    } catch (e) { wx.showToast({ title: '保存失败', icon: 'none' }); }
+    finally { wx.hideLoading(); }
+  },
+  editTagLibItem(e) {
+    const t = (this.data.tagLib || []).find((x) => x.id === e.currentTarget.dataset.id);
+    if (!t) return;
+    this.setData({ tagDraft: { id: t.id, name: t.name, options: (t.options || []).join('/') } });
+  },
+  cancelTagEdit() { this.setData({ tagDraft: { id: '', name: '', options: '' } }); },
+  async onToggleTagLib(e) {
+    try {
+      await toggleTagLib(e.currentTarget.dataset.id);
+      this.setData({ tagLib: (await getTagLibrary()) || [] });
+    } catch (err) { wx.showToast({ title: '操作失败', icon: 'none' }); }
+  },
+  // 编辑菜品里给标签选值（单选，再点一次取消）
+  onDishTagPick(e) {
+    const { tag, val } = e.currentTarget.dataset;
+    const attrs = Object.assign({}, this.data.edit.tagAttrs || {});
+    attrs[tag] = attrs[tag] === val ? '' : val;
+    this.setData({ 'edit.tagAttrs': attrs });
+  },
+  onDishTagClear(e) {
+    const attrs = Object.assign({}, this.data.edit.tagAttrs || {});
+    delete attrs[e.currentTarget.dataset.tag];
+    this.setData({ 'edit.tagAttrs': attrs });
+  },
+  /* AI 预贴：只生成建议，老板勾选后才局部写入 tagAttrs */
+  async genAiTags() {
+    if (this.data.aiBusy) return;
+    this.setData({ aiBusy: true });
+    wx.showLoading({ title: 'AI 贴标签中' });
+    try {
+      const dishes = (this.data.mDishes || []).map((d) => ({ id: d.id, name: d.name, category: d.category || '', description: d.description || '' }));
+      const res = await aiSuggestTags(dishes, this.data.tagLib || []);
+      const map = {};
+      ((res && res.suggestions) || []).forEach((s) => { if (s && s.id && s.attrs) map[s.id] = s.attrs; });
+      const list = dishes.map((d) => {
+        const attrs = map[d.id] || {};
+        const summary = Object.keys(attrs).map((k) => k + ':' + (Array.isArray(attrs[k]) ? attrs[k].join('/') : attrs[k])).join('、') || '无建议';
+        return { id: d.id, name: d.name, tagAttrs: attrs, summary, checked: false };
+      });
+      this.setData({ tagSuggest: list, tagSuggestChecked: 0 });
+    } catch (e) {
+      wx.showToast({ title: 'AI 暂不可用：' + String(e.message || e).slice(0, 16), icon: 'none' });
+    } finally { this.setData({ aiBusy: false }); wx.hideLoading(); }
+  },
+  toggleTagSuggest(e) {
+    const i = Number(e.currentTarget.dataset.index);
+    const list = (this.data.tagSuggest || []).slice();
+    if (!list[i]) return;
+    list[i].checked = !list[i].checked;
+    this.setData({ tagSuggest: list, tagSuggestChecked: list.filter((x) => x.checked).length });
+  },
+  async applyTagSuggest() {
+    const picked = (this.data.tagSuggest || []).filter((x) => x.checked && Object.keys(x.tagAttrs || {}).length)
+      .map((x) => ({ id: x.id, tagAttrs: x.tagAttrs }));
+    if (!picked.length) { wx.showToast({ title: '请先勾选有建议的菜品', icon: 'none' }); return; }
+    wx.showLoading({ title: '应用中' });
+    try {
+      await applyAiTags(picked);
+      await this.renderMDishes();
+      this.setData({ tagSuggest: [], tagSuggestChecked: 0 });
+      wx.showToast({ title: '已应用 ' + picked.length + ' 项', icon: 'success' });
+    } catch (e) { wx.showToast({ title: '应用失败', icon: 'none' }); }
+    finally { wx.hideLoading(); }
+  },
+
   onCatPick(e) {
     this.setData({ 'edit.category': this.data.cats[e.detail.value], catsIndex: e.detail.value });
   },
@@ -638,6 +729,8 @@ module.exports = {
       price: Number(ed.price) || 0, image: ed.image || '',
       description: ed.description || '', specs: ed.specs || [],
       tags: ed.tags || [], available: true,
+      // 必须带上原 tagAttrs：云端无条件写入，不传会清空该菜已选的标签值
+      tagAttrs: ed.tagAttrs || {},
       soldOut: !!ed.soldOut, limited: !!ed.limited,
       pricing: ed.pricing === 'market' ? 'market' : 'fixed',
       portions,
@@ -669,6 +762,7 @@ module.exports = {
       await saveDish(id, {
         name: d.name, category: d.category, price: d.price, image: d.image || '',
         description: d.description || '', specs: d.specs || [], tags: d.tags || [],
+        tagAttrs: d.tagAttrs || {},
         soldOut: !d.soldOut, limited: !!d.limited,
         pricing: d.pricing === 'market' ? 'market' : 'fixed',
         // 必须带上原 portions：云函数里是 portions: d.portions || {}，
@@ -688,6 +782,7 @@ module.exports = {
       await saveDish(id, {
         name: d.name, category: d.category, price: d.price, image: d.image || '',
         description: d.description || '', specs: d.specs || [], tags: d.tags || [],
+        tagAttrs: d.tagAttrs || {},
         soldOut: !!d.soldOut, limited: !d.limited,
         pricing: d.pricing === 'market' ? 'market' : 'fixed',
         // 同上：必须带上原 portions，否则会被云函数覆盖成空 {} 清空每份用料

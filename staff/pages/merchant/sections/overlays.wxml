@@ -22,6 +22,19 @@
         <view wx:for="{{tagOptions}}" wx:key="*this" class="tag-chip {{edit.tags.indexOf(item) >= 0 ? 'on' : ''}}" data-tag="{{item}}" bindtap="onTagToggle">{{item}}</view>
       </view>
     </view>
+    <!-- 自定义标签：标签库里定义可选值，这里给该菜选值（再点一次取消） -->
+    <view class="edit-tags" wx:if="{{tagLib.length}}">
+      <text class="edit-label">自定义标签（选值）</text>
+      <block wx:for="{{tagLib}}" wx:key="id">
+        <view wx:if="{{item.enabled}}" class="attr-row">
+          <text class="attr-name">{{item.name}}</text>
+          <view class="tag-row">
+            <view wx:for="{{item.options}}" wx:for-item="opt" wx:key="*this" class="tag-chip {{edit.tagAttrs[item.name]==opt?'on':''}}" data-tag="{{item.name}}" data-val="{{opt}}" bindtap="onDishTagPick">{{opt}}</view>
+            <view class="tag-chip {{!edit.tagAttrs[item.name]?'on':''}}" data-tag="{{item.name}}" bindtap="onDishTagClear">不设</view>
+          </view>
+        </view>
+      </block>
+    </view>
     <view class="edit-toggles">
       <view class="et-row" bindtap="onSoldOutToggle">
         <text>今日售罄</text>
@@ -93,5 +106,46 @@
            value="{{priceForm.qty}}" data-field="qty" bindinput="onPriceInput" />
     <view class="price-tip">填「单价」，系统自动 × 份数并重算整单合计；按斤称重请填折算后的每份单价。</view>
     <view class="btn" style="width:100%;margin-top:8rpx;" bindtap="savePrice">保存并重算合计</view>
+  </view>
+</view>
+
+<!-- 标签库（轻量入口：菜品页一个按钮 → 这个弹窗，不新增页面/子视图） -->
+<view class="mask" wx:if="{{showTagLib}}" bindtap="closeTagLib">
+  <view class="modal taglib-modal" catchtap="noop">
+    <view class="modal-title">标签库</view>
+    <view class="lib-tip">在这里新增标签、设置可选值；然后打开「编辑菜品」，就能给每道菜选标签和值。</view>
+
+    <view class="lib-row" wx:for="{{tagLib}}" wx:key="id">
+      <view class="lib-main">
+        <text class="lib-name">{{item.name}}</text>
+        <text class="lib-opts">{{item.options.length ? item.options.join(' / ') : '未设可选值'}}</text>
+      </view>
+      <view class="lib-act {{item.enabled?'':'off'}}" data-id="{{item.id}}" bindtap="onToggleTagLib">{{item.enabled?'停用':'启用'}}</view>
+      <view class="lib-act" data-id="{{item.id}}" bindtap="editTagLibItem">改</view>
+    </view>
+
+    <view class="lib-form">
+      <input class="ipt" placeholder="标签名（如 辣度）" placeholder-class="ph-light" value="{{tagDraft.name}}" data-field="name" bindinput="onTagDraft" />
+      <input class="ipt" placeholder="可选值，用 / 分隔（如 微辣/中辣/特辣）" placeholder-class="ph-light" value="{{tagDraft.options}}" data-field="options" bindinput="onTagDraft" />
+      <view class="btn" style="width:100%;" bindtap="saveTagLibItem">{{tagDraft.id?'保存修改':'＋ 新增标签'}}</view>
+      <view wx:if="{{tagDraft.id}}" class="btn btn-ghost" style="width:100%;margin-top:12rpx;" bindtap="cancelTagEdit">取消编辑</view>
+    </view>
+
+    <view class="ai-block">
+      <text class="edit-label">AI 预贴标签（只出建议，需您逐条确认）</text>
+      <view wx:if="{{!tagSuggest.length}}" class="btn btn-ghost" style="width:100%;" bindtap="genAiTags">{{aiBusy?'AI 思考中…':'AI 给菜品贴标签'}}</view>
+      <block wx:if="{{tagSuggest.length}}">
+        <view class="sug-row" wx:for="{{tagSuggest}}" wx:key="id" data-index="{{index}}" bindtap="toggleTagSuggest">
+          <view class="sug-check {{item.checked?'on':''}}">{{item.checked?'✓':''}}</view>
+          <view class="sug-info">
+            <text class="sug-name">{{item.name}}</text>
+            <text class="sug-tags">{{item.summary}}</text>
+          </view>
+        </view>
+        <view class="btn" style="width:100%;margin-top:16rpx;" bindtap="applyTagSuggest">应用选中（{{tagSuggestChecked}} 项）</view>
+      </block>
+    </view>
+
+    <view class="btn btn-ghost" style="width:100%;margin-top:20rpx;" bindtap="closeTagLib">关闭</view>
   </view>
 </view>

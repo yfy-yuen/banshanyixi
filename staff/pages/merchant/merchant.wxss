@@ -421,3 +421,31 @@
 .is-tablet .ord-kw { font-size: 40rpx; padding: 24rpx 18rpx; }
 .is-tablet .ord-hit { font-size: 34rpx; }
 .is-tablet .ord-clear { font-size: 32rpx; }
+
+/* ===== 标签库（2026-12-21）：入口仅一个按钮 + 一个弹窗 ===== */
+.dish-actions { display: flex; gap: 16rpx; margin-bottom: 16rpx; }
+.dish-actions .btn { flex: 1; }
+.taglib-modal { max-height: 78vh; overflow-y: auto; }
+.lib-tip { font-size: 24rpx; color: var(--muted); line-height: 1.65; margin-bottom: 12rpx; }
+.lib-row { display: flex; align-items: center; gap: 12rpx; padding: 14rpx 0; border-bottom: 2rpx solid var(--border); }
+.lib-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lib-name { font-size: 28rpx; color: var(--ink); }
+.lib-opts { font-size: 22rpx; color: var(--muted); margin-top: 4rpx; }
+.lib-act { font-size: 24rpx; color: var(--cinnabar); padding: 8rpx 16rpx; border: 2rpx solid var(--border); border-radius: 12rpx; }
+.lib-act.off { color: var(--muted); }
+.lib-form { margin-top: 20rpx; display: flex; flex-direction: column; gap: 12rpx; }
+.ai-block { margin-top: 24rpx; padding-top: 20rpx; border-top: 2rpx solid var(--border); }
+.sug-row { display: flex; align-items: center; gap: 12rpx; padding: 12rpx 0; border-bottom: 2rpx solid var(--border); }
+.sug-check { width: 40rpx; height: 40rpx; line-height: 40rpx; text-align: center; border: 2rpx solid var(--border); border-radius: 8rpx; font-size: 24rpx; color: transparent; }
+.sug-check.on { background: var(--cinnabar); border-color: var(--cinnabar); color: #fff; }
+.sug-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sug-name { font-size: 26rpx; color: var(--ink); }
+.sug-tags { font-size: 22rpx; color: var(--muted); margin-top: 4rpx; }
+.attr-row { margin-top: 16rpx; }
+.attr-name { display: block; font-size: 24rpx; color: var(--ink-light); margin-bottom: 10rpx; }
+.is-tablet .lib-tip { font-size: 36rpx; }
+.is-tablet .lib-name { font-size: 42rpx; }
+.is-tablet .lib-opts { font-size: 34rpx; }
+.is-tablet .sug-name { font-size: 40rpx; }
+.is-tablet .sug-tags { font-size: 34rpx; }
+.is-tablet .attr-name { font-size: 38rpx; }

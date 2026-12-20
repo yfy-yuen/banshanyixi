@@ -1,0 +1,10 @@
+{
+  "name": "aiTag",
+  "version": "1.0.0",
+  "description": "AI 预贴菜品标签：只返回建议，不写库（小程序成长计划额度）",
+  "main": "index.js",
+  "dependencies": {
+    "@cloudbase/node-sdk": "^3.8.0",
+    "wx-server-sdk": "~2.6.3"
+  }
+}

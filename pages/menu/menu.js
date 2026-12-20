@@ -12,6 +12,19 @@ const TAG_META = {
   '时令': { label: '时令', cls: 'b-season' },
 };
 
+// 徽章 = 老 tags 固定标签 + 新 tagAttrs 带值标签（2026-12-21）
+function badgesOf(d) {
+  const out = [];
+  if (Array.isArray(d.tags)) d.tags.forEach((t) => { const m = TAG_META[t]; if (m) out.push(m); });
+  const attrs = (d.tagAttrs && typeof d.tagAttrs === 'object' && !Array.isArray(d.tagAttrs)) ? d.tagAttrs : {};
+  Object.keys(attrs).forEach((k) => {
+    const v = attrs[k];
+    const val = Array.isArray(v) ? v.join('/') : v;
+    if (k && val) out.push({ label: k + '·' + val, cls: 'b-attr' });
+  });
+  return out;
+}
+
 function buildSelText(sel) {
   if (!sel || !Object.keys(sel).length) return '';
   return '（' + Object.values(sel).join('/') + '）';
@@ -126,8 +139,7 @@ Page({
     try {
       const raw = await loadDishes();
       const dishes = raw.map((d) => {
-        const tags = d.tags || [];
-        const badges = tags.map((t) => TAG_META[t]).filter(Boolean);
+        const badges = badgesOf(d);
         // 2026-11-17：0 元菜一律当时价（现网 10 道海鲜尚未打 pricing 标），与商家端 / 云端口径一致
         const isMarket = d.pricing === 'market' || !(Number(d.price) > 0);
         return { ...d, isMarket, ph: (d.name || '?').charAt(0), badges };

@@ -13,9 +13,17 @@ const TAG_MAP = {
   '时令': { cls: 'b-season', label: '时令' },
 };
 
+// 徽章 = 老 tags 固定标签 + 新 tagAttrs 带值标签（2026-12-21）
 function badgesOf(d) {
-  if (!Array.isArray(d.tags)) return [];
-  return d.tags.map((t) => TAG_MAP[t]).filter(Boolean);
+  const out = [];
+  if (Array.isArray(d.tags)) d.tags.forEach((t) => { const m = TAG_MAP[t]; if (m) out.push(m); });
+  const attrs = (d.tagAttrs && typeof d.tagAttrs === 'object' && !Array.isArray(d.tagAttrs)) ? d.tagAttrs : {};
+  Object.keys(attrs).forEach((k) => {
+    const v = attrs[k];
+    const val = Array.isArray(v) ? v.join('/') : v;
+    if (k && val) out.push({ label: k + '·' + val, cls: 'b-attr' });
+  });
+  return out;
 }
 
 Page({

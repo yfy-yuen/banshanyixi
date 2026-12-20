@@ -152,6 +152,7 @@
 .b-spicy { color: #b5562f; border-color: #b5562f; }
 .b-veg { color: #4a6b4a; border-color: #4a6b4a; }
 .b-season { color: var(--gold); border-color: var(--gold); }
+.b-attr { color: #8a5a2b; border-color: #8a5a2b; }
 .desc { font-size: 24rpx; color: var(--muted); margin-top: 10rpx; }
 .bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 20rpx; }
 

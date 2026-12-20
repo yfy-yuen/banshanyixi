@@ -485,6 +485,10 @@ exports.main = async (event) => {
           // 无条件写入（与 portions 同规则），所以所有调用 saveDish 的前端都必须带上原 pricing
           pricing: d.pricing === 'market' ? 'market' : 'fixed',
           portions: d.portions || {}, // 每份用量字典 {材料: 数值}，供食材采购清单反算（结论 #D）
+          // 2026-12-21：标签补写。与 portions/pricing 同规则——无条件写入，
+          // 所有调用 saveDish 的前端都必须带上原 tags/tagAttrs，否则会被清空。
+          tags: Array.isArray(d.tags) ? d.tags : [],
+          tagAttrs: (d.tagAttrs && typeof d.tagAttrs === 'object' && !Array.isArray(d.tagAttrs)) ? d.tagAttrs : {},
         };
         if (p.id === '__new__') {
           const _id = (await db.collection('dishes').add({ data: { ...data, created_at: db.serverDate() } }))._id;
@@ -495,6 +499,62 @@ exports.main = async (event) => {
         }
         break;
       }
+      /* ===== 标签库（2026-12-21）：轻量管理 + AI 建议应用 =====
+       * 标签库只存「定义」（名称/可选值/启停），菜品上用 tagAttrs 存「选中的值」。
+       * 老的 tags 字符串数组保留不动，老徽章/搜索/backfillTags 全部继续工作。
+       */
+      case 'tagLibraryList': {
+        await ensureCol('tagLibrary');
+        rows = normalize((await db.collection('tagLibrary').orderBy('order', 'asc').limit(200).get()).data);
+        break;
+      }
+      case 'tagLibrarySave': {
+        if ((await roleOf()) !== 'manager') return { error: '无权限' };
+        await ensureCol('tagLibrary');
+        const t = p.tag || {};
+        const name = String(t.name || '').trim().slice(0, 12);
+        if (!name) return { error: '请填写标签名' };
+        const options = (Array.isArray(t.options) ? t.options : [])
+          .map((x) => String(x == null ? '' : x).trim().slice(0, 16)).filter(Boolean).slice(0, 12);
+        const doc = {
+          name, options,
+          order: Number(t.order) || 0,
+          enabled: t.enabled !== false,
+          updated_at: db.serverDate(),
+        };
+        if (p.id && p.id !== '__new__') {
+          await db.collection('tagLibrary').doc(p.id).update({ data: doc });
+          rows = [{ _id: p.id }];
+        } else {
+          const _id = (await db.collection('tagLibrary').add({ data: { ...doc, created_at: db.serverDate() } }))._id;
+          rows = [{ _id }];
+        }
+        break;
+      }
+      case 'tagLibraryToggle': {
+        if ((await roleOf()) !== 'manager') return { error: '无权限' };
+        await ensureCol('tagLibrary');
+        const one = await db.collection('tagLibrary').doc(p.id).get();
+        if (!one.data) return { error: '标签不存在' };
+        const enabled = !one.data.enabled;
+        await db.collection('tagLibrary').doc(p.id).update({ data: { enabled } });
+        return { data: { enabled } };
+      }
+      // AI 建议应用：只局部写 tagAttrs，绝不碰 tags / price / portions / 订单数据
+      case 'aiApplyTags': {
+        if ((await roleOf()) !== 'manager') return { error: '无权限' };
+        const items = Array.isArray(p.items) ? p.items : [];
+        let applied = 0;
+        for (const it of items) {
+          const id = String(it.id || '').slice(0, 64);
+          const attrs = (it.tagAttrs && typeof it.tagAttrs === 'object' && !Array.isArray(it.tagAttrs)) ? it.tagAttrs : {};
+          if (!id || !Object.keys(attrs).length) continue;
+          await db.collection('dishes').doc(id).update({ data: { tagAttrs: attrs, updated_at: db.serverDate() } });
+          applied++;
+        }
+        return { data: { applied } };
+      }
+
       case 'deleteDish': {
         if ((await roleOf()) !== 'manager') return { error: '无权限' };
         await db.collection('dishes').doc(p.id).remove();
