@@ -75,6 +75,12 @@ Page({
     this.setData({ loading: false });
   },
   goReserve() { wx.navigateTo({ url: '/pages/reserve/reserve' }); },
+  // 回到门前：清掉开门时间标记，让开门页跳过「60 秒内直达」判断、重播动画并显示印章入口。
+  // 不动 gate 冻结文件；用 navigateTo 保留返回栈，用户看完动画 switchTab 回「我的」时由微信清栈。
+  goGate() {
+    try { wx.removeStorageSync('gateShownAt'); } catch (e) {}
+    wx.navigateTo({ url: '/pages/gate/gate' });
+  },
   goAbout() { wx.navigateTo({ url: '/pages/about/about' }); },
   editName() { this.setData({ showNameModal: true, nameInput: this.data.name }); },
   onNameInput(e) { this.setData({ nameInput: e.detail.value }); },

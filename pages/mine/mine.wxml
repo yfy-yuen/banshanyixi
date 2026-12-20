@@ -2,6 +2,9 @@
   <image class="app-bg" src="/assets/images/bg-landscape.jpg" mode="aspectFill"></image>
   <view wx:if="{{isTablet}}" class="tablet-debug">平板模式</view>
 
+  <!-- 回到门前：返回开门动画页（清 gateShownAt 确保重播，不碰冻结的 gate 文件） -->
+  <view class="back-gate" bindtap="goGate">回到门前</view>
+
   <view wx:if="{{loading}}" class="loading-mask">
     <view class="spinner"></view>
     <view class="loading-tip">加载中…</view>

@@ -10,6 +10,14 @@
   font-size: 22rpx; padding: 8rpx 16rpx; border-radius: 8rpx;
   z-index: 200; pointer-events: none;
 }
+/* 回到门前：右上角返回开门动画页（平板下移到调试角标下方） */
+.back-gate {
+  position: fixed; top: 24rpx; right: 24rpx;
+  font-size: 26rpx; color: #9e3b2e;
+  border: 2rpx solid #d8b78a; border-radius: 40rpx;
+  padding: 10rpx 22rpx; background: rgba(246, 242, 234, .92);
+  z-index: 60;
+}
 .app-bg {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
@@ -168,3 +176,5 @@
 .is-tablet .share-op { font-size: 66.2rpx; padding: 29.4rpx 84.6rpx; }
 .is-tablet .loading-tip { font-size: 66.2rpx; }
 .is-tablet .spinner { width: 176.6rpx; height: 176.6rpx; }
+/* 回到门前：平板下移到「平板模式」角标下方，字号同步放大 */
+.is-tablet .back-gate { top: 72rpx; right: 36rpx; font-size: 66.2rpx; padding: 22rpx 56rpx; border-width: 4rpx; }
