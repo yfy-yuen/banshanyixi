@@ -505,7 +505,32 @@ exports.main = async (event) => {
        */
       case 'tagLibraryList': {
         await ensureCol('tagLibrary');
-        rows = normalize((await db.collection('tagLibrary').orderBy('order', 'asc').limit(200).get()).data);
+        // 首次使用自动预置常用标签（老板可在后台任意改名/改值/停用/删除）：
+        // 用固定 _id 哨兵标记「已初始化」，删光标签也不会再次冒出；哨兵不返回给前端。
+        const all = (await db.collection('tagLibrary').orderBy('order', 'asc').limit(200).get()).data || [];
+        const seeded = all.some((x) => x && x._id === 'tag_seed_done');
+        const visible = all.filter((x) => x && x._id !== 'tag_seed_done');
+        if (!seeded) {
+          try {
+            await db.collection('tagLibrary').add({ data: { _id: 'tag_seed_done', name: '__seed__', options: [], order: -1, enabled: false, updated_at: db.serverDate(), created_at: db.serverDate() } });
+          } catch (e) { /* 已存在则忽略 */ }
+          if (!visible.length) {
+            const presets = [
+              { _id: 'seed_spicy',  name: '辣度', options: ['1', '2', '3'], order: 1 },
+              { _id: 'seed_temp',   name: '冷热', options: ['热', '温', '凉'], order: 2 },
+              { _id: 'seed_flavor', name: '风味', options: ['清淡', '鲜香', '酱香', '酸甜'], order: 3 },
+              { _id: 'seed_salty',  name: '咸淡', options: ['清淡', '适中', '偏咸'], order: 4 },
+            ];
+            for (const t of presets) {
+              try {
+                await db.collection('tagLibrary').add({ data: { ...t, enabled: true, updated_at: db.serverDate(), created_at: db.serverDate() } });
+              } catch (e) { /* 已存在则忽略 */ }
+            }
+            rows = normalize(presets.map((t) => ({ ...t, enabled: true })));
+            break;
+          }
+        }
+        rows = normalize(visible);
         break;
       }
       case 'tagLibrarySave': {
