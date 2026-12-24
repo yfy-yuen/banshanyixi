@@ -1,0 +1,19 @@
+<view class="gate {{open ? 'open' : ''}}">
+  <!-- 暖金光层：门缝微光（关）+ 开门时金光涌出（开） -->
+  <view class="glow"></view>
+  <view class="seam"></view>
+
+  <!-- 左门扇 -->
+  <view class="door door-l"><view class="door-face"></view></view>
+  <!-- 右门扇 -->
+  <view class="door door-r"><view class="door-face"></view></view>
+
+  <!-- 文字层（点击后淡出）：保留全部原文字 -->
+  <view class="gate-text">
+    <image class="seal" src="/assets/images/seal.png" mode="aspectFit" />
+    <view class="gate-title">半山·一席</view>
+    <view class="gate-sub">私人菜馆 · 山坡22号</view>
+    <view class="gate-motto">择一席，品一味</view>
+    <view class="gate-btn" bindtap="enter">推 门 入 席</view>
+  </view>
+</view>

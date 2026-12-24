@@ -1,0 +1,103 @@
+.gate {
+  position: fixed;
+  left: 0; top: 0; right: 0; bottom: 0;
+  background: #0b0907;
+  overflow: hidden;
+  perspective: 1300rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== 暖金光层 ===== */
+.glow {
+  position: absolute;
+  z-index: 1;
+  left: 0; right: 0; top: 0; bottom: 0;
+  background: radial-gradient(ellipse 60% 70% at 50% 46%, rgba(255, 214, 140, 0.6), rgba(255, 180, 90, 0.18) 45%, transparent 72%);
+  opacity: 0.12;
+  transition: opacity 1.8s ease 0.1s;
+}
+.gate.open .glow { opacity: 1; }
+
+/* ===== 中央门缝微光 ===== */
+.seam {
+  position: absolute;
+  z-index: 4;
+  left: 50%; top: 0; bottom: 0;
+  width: 5rpx;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(255, 220, 150, 0.2), rgba(255, 225, 160, 0.95) 50%, rgba(255, 220, 150, 0.2));
+  box-shadow: 0 0 26rpx 8rpx rgba(255, 205, 130, 0.85);
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+.gate.open .seam { opacity: 0; }
+
+/* ===== 左右门扇 ===== */
+.door {
+  position: absolute;
+  z-index: 3;
+  top: 0; bottom: 0;
+  width: 50.5%;
+  transform-style: preserve-3d;
+  transition: transform 2.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+.door-l { left: 0; transform-origin: left center; }
+.door-r { right: 0; transform-origin: right center; }
+.gate.open .door-l { transform: rotateY(-110deg); }
+.gate.open .door-r { transform: rotateY(110deg); }
+
+/* 门面：深棕木纹 + 铜钉 + 内侧金边微光 */
+.door-face {
+  width: 100%;
+  height: 100%;
+  background-color: #241710;
+  background-image:
+    radial-gradient(circle at 50% 50%, #e3be66 0 5rpx, rgba(0, 0, 0, 0) 6rpx),
+    radial-gradient(circle at 26% 34%, rgba(126, 86, 44, 0.30), transparent 42%),
+    radial-gradient(circle at 74% 70%, rgba(70, 46, 24, 0.38), transparent 46%),
+    repeating-linear-gradient(90deg, rgba(255, 226, 182, 0.05) 0 3rpx, rgba(0, 0, 0, 0.10) 3rpx 8rpx),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.42) 0 2rpx, transparent 2rpx 122rpx);
+  background-size: 88rpx 110rpx, auto, auto, auto, auto;
+  background-position: center;
+  border: 2rpx solid rgba(190, 150, 95, 0.30);
+  box-shadow: inset 0 0 70rpx rgba(0, 0, 0, 0.62);
+}
+.door-l .door-face { box-shadow: inset -10rpx 0 26rpx rgba(255, 205, 130, 0.5), inset 0 0 70rpx rgba(0, 0, 0, 0.62); }
+.door-r .door-face { box-shadow: inset 10rpx 0 26rpx rgba(255, 205, 130, 0.5), inset 0 0 70rpx rgba(0, 0, 0, 0.62); }
+
+/* ===== 文字层（点击后淡出） ===== */
+.gate-text {
+  position: absolute;
+  z-index: 6;
+  left: 0; right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  padding: 0 24rpx;
+  transition: opacity 0.5s ease;
+}
+.gate.open .gate-text { opacity: 0; pointer-events: none; }
+.seal { width: 180rpx; height: 225rpx; margin: 0 auto 35rpx; display: block; }
+.gate-title { font-size: 75rpx; letter-spacing: 13rpx; color: #fbf3e2; font-weight: 700; text-shadow: 0 3rpx 16rpx rgba(0, 0, 0, 0.85); }
+.gate-sub { font-size: 27rpx; color: #e7dcc6; margin-top: 18rpx; letter-spacing: 3rpx; font-weight: 600; text-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.8); }
+.gate-motto { font-size: 30rpx; color: #e7dcc6; margin-top: 32rpx; letter-spacing: 5rpx; font-weight: 600; text-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.8); }
+.gate-btn {
+  margin-top: 67rpx;
+  display: inline-block;
+  padding: 22rpx 66rpx;
+  border: 3rpx solid #b8533f;
+  color: #f0c4b8;
+  border-radius: 999rpx;
+  letter-spacing: 6rpx;
+  font-size: 34rpx;
+  font-weight: 600;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.5);
+  animation: breathe 2.4s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { border-color: #b8533f; box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.5), 0 0 0rpx rgba(200, 90, 70, 0); }
+  50% { border-color: #e8846b; box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.5), 0 0 26rpx rgba(216, 110, 86, 0.75); }
+}

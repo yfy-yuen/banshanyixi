@@ -34,6 +34,7 @@
   "simulatorPluginLibVersion": {},
   "packOptions": {
     "ignore": [
+      { "type": "folder", "value": "_archive" },
       { "type": "folder", "value": "node_modules" },
       { "type": "folder", "value": "miniprogram_npm" },
       { "type": "folder", "value": "demo" },
