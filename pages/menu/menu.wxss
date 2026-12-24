@@ -277,15 +277,17 @@
   top: 0; left: 0; right: 0; bottom: 0;
   z-index: 50;
 }
-.search-mask { background: rgba(55, 52, 46, 0.48); }
+.search-mask { background: rgba(55, 52, 46, 0.48); padding-top: env(safe-area-inset-top); }
 .search-page {
   width: 100%;
   height: 100%;
   background: var(--bg);
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
 }
 .search-bar {
+  flex: none;
   display: flex; align-items: center; gap: 16rpx;
   padding: 20rpx 28rpx; background: var(--card); border-bottom: 2rpx solid var(--border);
 }
@@ -297,7 +299,7 @@
   box-sizing: border-box;
 }
 .sb-close { font-size: 26rpx; color: var(--muted); padding: 8rpx 12rpx; }
-.search-res { flex: 1; padding: 24rpx 28rpx 220rpx; }
+.search-res { flex: 1; min-height: 0; height: 0; padding: 24rpx 28rpx 220rpx; box-sizing: border-box; }
 .s-empty { text-align: center; color: var(--muted); padding: 80rpx; font-size: 28rpx; }
 /* ===== AUTO .is-tablet boost (generated) ===== */
 .is-tablet .tb-name { font-size: 70.4rpx; color: var(--ink); letter-spacing: 8.8rpx; font-weight: 500; }

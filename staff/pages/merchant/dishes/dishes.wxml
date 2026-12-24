@@ -6,3 +6,30 @@
   </block>
 </view>
 <include src="../sections/overlays.wxml" />
+
+<!-- 菜品搜索浮层（放在 .page 容器外，避免层级被页面容器压住；仅菜品页渲染） -->
+<view wx:if="{{showDishSearch}}" class="search-mask" bindtap="closeDishSearch">
+  <view class="search-bar" catchtap="noop">
+    <text class="sb-ic">⌕</text>
+    <input class="sb-input" placeholder="按菜名/标签/描述搜索" value="{{filterKw}}" bindinput="onDishKwInput" focus="{{showDishSearch}}" confirm-type="search" />
+    <text class="sb-close" bindtap="closeDishSearch">取消</text>
+  </view>
+  <scroll-view class="search-res" scroll-y catchtap="noop">
+    <view wx:if="{{!filterKw}}" class="s-empty">输入关键字试试，如「东坡」「招牌」</view>
+    <view wx:elif="{{dishSearchResults.length===0}}" class="s-empty">没有找到「{{filterKw}}」</view>
+    <view wx:for="{{dishSearchResults}}" wx:for-item="item" wx:key="id" class="card m-row">
+      <image wx:if="{{item.image}}" class="m-pic" src="{{item.image}}" mode="aspectFill" />
+      <view wx:else class="m-pic ph">{{item.ph}}</view>
+      <view class="m-info">
+        <view class="m-name">{{item.name}} <text class="muted" style="font-size:12px;">{{item.category}}</text></view>
+        <view class="price {{item.isMarket ? 'market-price' : ''}}">{{item.price > 0 ? item.priceText : '时价'}}<text wx:if="{{item.isMarket && item.price > 0}}" style="font-size:11px;margin-left:6px;">时价</text></view>
+      </view>
+      <view class="m-actions">
+        <view class="m-toggle {{item.soldOut?'on':''}}" data-id="{{item.id}}" bindtap="toggleSoldOut">售罄</view>
+        <view class="m-toggle {{item.limited?'on':''}}" data-id="{{item.id}}" bindtap="toggleLimited">限定</view>
+        <view class="m-edit" bindtap="openEdit" data-id="{{item.id}}">编辑</view>
+        <view class="m-del" bindtap="deleteDish" data-id="{{item.id}}">删除</view>
+      </view>
+    </view>
+  </scroll-view>
+</view>
