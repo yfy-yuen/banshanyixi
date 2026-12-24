@@ -2,9 +2,11 @@
 // 只生成建议、不写库；老板在后台逐条勾选后，才由 dataApi.aiApplyTags 局部写入 tagAttrs。
 // 额度来自「小程序成长计划」AI 资源包；调用放在云函数里，符合 12/24 起的调用来源治理。
 const cloud = require('wx-server-sdk');
-cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV, timeout: 60000 });
 
-exports.main = async (event) => {
+// 2026-12-24 起小程序成长计划 AI 资源包收紧调用来源：
+// 云函数必须以本次调用的用户身份发起请求，才能识别为小程序来源并消耗免费额度。
+exports.main = async (event, context) => {
   const dishes = Array.isArray(event.dishes) ? event.dishes.slice(0, 200) : [];
   const tagLib = (Array.isArray(event.tagLib) ? event.tagLib : [])
     .filter((t) => t && t.enabled !== false && t.name)
@@ -18,7 +20,9 @@ exports.main = async (event) => {
 
   try {
     const env = (cloud.getWXContext() || {}).ENV || process.env.TCB_ENV || '';
-    const app = sdk.init(env ? { env } : {});
+    const initOpts = { user: { event, context } };
+    if (env) initOpts.env = env;
+    const app = sdk.init(initOpts);
     const model = app.ai().createModel('cloudbase');
     const defs = tagLib.map((t) => ({
       name: String(t.name).slice(0, 12),
