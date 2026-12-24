@@ -119,7 +119,7 @@ view, text, scroll-view, input { box-sizing: border-box; }
 /* 模态层：加深遮罩、做实弹窗底，避免浅山水背景透出导致文字看不清 */
 .mask {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   background: rgba(30, 28, 24, 0.72);
   display: flex;
   align-items: center;

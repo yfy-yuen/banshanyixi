@@ -185,3 +185,25 @@
   0%   { opacity: 0; transform: translateY(28rpx); }
   100% { opacity: 1; transform: translateY(0); }
 }
+
+/* ===== 平板专用放大（2026-12-24 布局体检整改）=====
+   本页是紧凑卡片 + flex 两端对齐，字号按约 1.6x 放大（不套全局 2.45x），
+   否则「包厢名 + 入席按钮」会挤出卡片；底部留白 260rpx 让开放大的 tabBar（约 216rpx）。 */
+.is-tablet.rooms-page {
+  padding: 40.5rpx 40.5rpx calc(260rpx + env(safe-area-inset-bottom));
+}
+.is-tablet .rooms-brand { gap: 32rpx; padding: 10rpx 0 26rpx; }
+.is-tablet .rooms-brand .seal { width: 110rpx; height: 142rpx; }
+.is-tablet .rooms-brand .brand-title { font-size: 72rpx; letter-spacing: 5rpx; }
+.is-tablet .rooms-brand .brand-sub { font-size: 36rpx; margin-top: 3rpx; }
+.is-tablet .rooms-motto { font-size: 42rpx; margin-bottom: 38rpx; padding-left: 3rpx; }
+.is-tablet .room-list { gap: 40rpx; padding-bottom: 32rpx; }
+.is-tablet .room-item { min-height: 290rpx; }
+.is-tablet .room-roof { height: 58rpx; margin: 0 auto -24rpx; }
+.is-tablet .room-card { min-height: 260rpx; padding: 0 48rpx; }
+.is-tablet .room-card::before { left: 18rpx; right: 18rpx; top: 18rpx; bottom: 18rpx; }
+.is-tablet .room-card::after { left: 26rpx; top: 26rpx; width: 26rpx; height: 26rpx; }
+.is-tablet .room-info { gap: 10rpx; padding-left: 10rpx; }
+.is-tablet .room-name { font-size: 84rpx; letter-spacing: 8rpx; }
+.is-tablet .room-no { font-size: 39rpx; }
+.is-tablet .room-go { font-size: 42rpx; padding: 18rpx 48rpx; }

@@ -1,4 +1,4 @@
-<view class="page rooms-page {{flash ? 'entering' : ''}}">
+<view class="page rooms-page {{isTablet ? 'is-tablet' : ''}} {{flash ? 'entering' : ''}}">
   <image class="app-bg" src="/assets/images/bg-landscape.jpg" mode="aspectFill"></image>
   <view class="brand rooms-brand">
     <image class="seal" src="/assets/images/seal.png" mode="aspectFit" />
