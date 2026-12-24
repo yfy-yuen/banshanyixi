@@ -52,17 +52,30 @@ Page({
     }
     const raw = GATE_VIDEO_SRC || '';
     if (!raw) {
+      console.warn('[gate] 未配置开门视频源，直接进入静态兜底');
       // 无视频源 → 直接 CSS 兜底，避免黑屏卡死
       this.setData({ show: true, fallbackMode: true, videoVisible: false, videoSrc: '' });
       return;
     }
+    this._videoRetry = 0;
     // ⚠️ 关键修复：微信 <video> 多数基础库版本不会自动解析 cloud:// 文件ID，
     // 直接喂 cloud:// 会加载失败 → 退回兜底（无图）。src 和 poster 都必须先转成 https 临时链。
-    this.resolveCloudMedia(raw, GATE_VIDEO_POSTER || '', (videoUrl, posterUrl) => {
+    this.loadGateVideo(raw, GATE_VIDEO_POSTER || '');
+  },
+  // 解析临时链并展示视频；偶发取链/播放失败自动重试一次，仍失败才回退静态兜底（不动视觉与时序）
+  loadGateVideo(raw, posterRaw) {
+    this.resolveCloudMedia(raw, posterRaw, (videoUrl, posterUrl) => {
       if (!videoUrl) {
+        console.warn('[gate] 视频临时链解析失败', { retry: this._videoRetry });
+        if (this._videoRetry < 1) {
+          this._videoRetry += 1;
+          setTimeout(() => this.loadGateVideo(raw, posterRaw), 300);
+          return;
+        }
         this.setData({ show: true, fallbackMode: true, videoVisible: false, videoSrc: '' });
         return;
       }
+      console.log('[gate] 视频地址已就绪', { retry: this._videoRetry, hasPoster: !!posterUrl });
       this.setData({
         show: true,
         videoSrc: videoUrl,
@@ -82,7 +95,10 @@ Page({
           const it = (res.fileList && res.fileList[0]) || {};
           resolve(it.tempFileURL || '');
         },
-        fail: () => resolve(''),
+        fail: (err) => {
+          console.warn('[gate] getTempFileURL 失败', err);
+          resolve('');
+        },
       });
     });
     Promise.all([conv(videoRaw), conv(posterRaw)]).then(([v, p]) => cb(v, p));
@@ -119,8 +135,15 @@ Page({
   onVideoEnd() {
     wx.switchTab({ url: '/pages/mine/mine' });
   },
-  onVideoError() {
-    // 视频加载/播放失败 → 退回静态兜底，避免黑屏卡死
+  onVideoError(e) {
+    console.warn('[gate] 视频加载/播放失败', e && e.detail, { retry: this._videoRetry });
+    // 进门前偶发失败 → 自动重解析并重载一次视频；仍失败才退回静态兜底，避免黑屏卡死
+    if (!this.data.fallbackMode && !this.data.open && this._videoRetry < 1) {
+      this._videoRetry += 1;
+      this.setData({ videoVisible: false });
+      setTimeout(() => this.loadGateVideo(GATE_VIDEO_SRC || '', GATE_VIDEO_POSTER || ''), 300);
+      return;
+    }
     if (!this.data.fallbackMode) {
       this.setData({ fallbackMode: true, videoVisible: false });
     }
