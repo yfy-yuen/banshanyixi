@@ -1,0 +1,96 @@
+.page { padding: 32rpx 32rpx 200rpx; }
+
+.perm { text-align: center; padding: 120rpx 48rpx; }
+.perm-title { font-size: 44rpx; letter-spacing: 8rpx; color: var(--ink); }
+.perm-sub { font-size: 26rpx; color: var(--muted); margin-top: 20rpx; }
+.perm-uid { font-size: 24rpx; color: var(--gold); margin-top: 40rpx; word-break: break-all; }
+.perm-tip { font-size: 24rpx; color: var(--muted); margin-top: 24rpx; line-height: 1.7; }
+.perm .btn { margin-top: 44rpx; display: inline-block; padding: 22rpx 56rpx; }
+
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }
+.cal-nav { width: 72rpx; height: 72rpx; line-height: 68rpx; text-align: center; border: 2rpx solid var(--border); border-radius: 50%; color: var(--ink); background: var(--card); }
+.cal-title { font-size: 32rpx; letter-spacing: 4rpx; color: var(--ink); }
+.cal-week { display: flex; }
+.cal-wd { flex: 1; text-align: center; font-size: 24rpx; color: var(--muted); padding: 12rpx 0; }
+.cal-grid { display: flex; flex-wrap: wrap; margin-top: 8rpx; }
+.cal-cell { width: 14.28%; height: 80rpx; display: flex; align-items: center; justify-content: center; font-size: 28rpx; color: var(--ink); position: relative; }
+.cal-cell.empty { visibility: hidden; }
+.cal-cell.sel { background: var(--cinnabar); color: #fff; border-radius: 20rpx; }
+.cal-count { position: absolute; top: 0rpx; right: 4rpx; font-size: 20rpx; font-weight: 600; line-height: 28rpx; min-width: 28rpx; padding: 0 8rpx; text-align: center; border-radius: 14rpx; background: var(--cinnabar); color: #fff; box-shadow: 0 2rpx 6rpx rgba(0,0,0,0.25); }
+.cal-cell.sel .cal-count { background: #fff; color: var(--cinnabar); }
+
+.mtitle { font-size: 28rpx; color: var(--ink-light); margin: 36rpx 0 20rpx; letter-spacing: 2rpx; }
+.shop-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }
+.shop-title { font-size: 32rpx; letter-spacing: 4rpx; color: var(--ink); }
+.btn-sm { font-size: 26rpx; padding: 14rpx 28rpx; border-radius: 1998rpx; background: var(--cinnabar); color: #fff; }
+.sess { background: var(--card); border: 2rpx solid var(--border); border-radius: 24rpx; padding: 24rpx 28rpx; margin-bottom: 20rpx; }
+.sess-top { display: flex; align-items: center; }
+.sess-date { font-size: 30rpx; font-weight: 600; color: var(--ink); letter-spacing: 2rpx; }
+.sess-state { margin-left: auto; font-size: 24rpx; padding: 6rpx 20rpx; border-radius: 1998rpx; }
+.sess-state.ok { color: var(--gold); background: #f5ecdf; }
+.sess-state.off { color: var(--muted); background: var(--paper); }
+.sess-info { font-size: 24rpx; color: var(--ink-light); margin-top: 12rpx; }
+.sess-acts { display: flex; justify-content: flex-end; margin-top: 20rpx; }
+.mhead { display: flex; align-items: center; background: var(--card-soft); border: 2rpx solid var(--border); border-bottom: none; border-radius: 28rpx 28rpx 0 0; padding: 20rpx 0; font-size: 26rpx; color: var(--ink); font-weight: 500; }
+.mhead-room { width: 168rpx; text-align: center; border-right: 2rpx solid var(--border-light); }
+.mhead-slot { flex: 1; text-align: center; }
+.matrix { background: var(--card); border: 2rpx solid var(--border); border-top: none; border-radius: 0 0 28rpx 28rpx; overflow: hidden; }
+.mrow { display: flex; align-items: center; border-bottom: 2rpx solid var(--border-light); }
+.mrow:last-child { border-bottom: none; }
+.mroom { width: 168rpx; padding: 20rpx; text-align: center; border-right: 2rpx solid var(--border-light); }
+.mroom-name { font-size: 30rpx; color: var(--ink); }
+.mroom-cap { font-size: 22rpx; color: var(--muted); margin-top: 4rpx; }
+.mslot { flex: 1; text-align: center; padding: 28rpx 0; font-size: 26rpx; color: var(--muted); border-right: 2rpx solid var(--border-light); }
+.mslot:last-child { border-right: none; }
+.mslot.busy { color: var(--cinnabar); font-weight: 500; background: #f7efec; }
+.mslot-lbl { font-size: 26rpx; color: var(--cinnabar); font-weight: 500; }
+.mslot-acts { display: flex; gap: 16rpx; justify-content: center; margin-top: 12rpx; }
+.mbtn { font-size: 24rpx; padding: 8rpx 20rpx; border-radius: 1998rpx; background: var(--card-soft); border: 2rpx solid var(--border); color: var(--ink-light); }
+.mbtn.del { color: var(--cinnabar); border-color: #ead5ce; background: #f2e6e2; }
+.btn-del { text-align: center; color: var(--cinnabar); border: 2rpx solid #ead5ce; background: #f2e6e2; border-radius: 1998rpx; padding: 22rpx 48rpx; font-size: 30rpx; letter-spacing: 2rpx; }
+
+.seg2 { display: flex; background: var(--paper); border: 2rpx solid var(--border-light); border-radius: 1998rpx; padding: 8rpx; margin-bottom: 28rpx; }
+.seg2-btn { flex: 1; text-align: center; padding: 18rpx 0; font-size: 28rpx; color: var(--muted); border-radius: 1998rpx; }
+.seg2-btn.on { background: var(--cinnabar); color: #fff; font-weight: 500; }
+
+.dl { font-size: 26rpx; color: var(--muted); margin: 12rpx 0 20rpx; }
+.dlist { display: flex; flex-wrap: wrap; gap: 20rpx; max-height: 440rpx; overflow: auto; }
+.dopt { width: 30%; border: 2rpx solid var(--border); border-radius: 20rpx; overflow: hidden; background: var(--card-soft); }
+.dopt.on { border-color: var(--cinnabar); box-shadow: 0 0 0 2rpx var(--cinnabar); }
+.dopt-img { width: 100%; height: 128rpx; background: var(--paper); }
+.dopt-img.ph { display: flex; align-items: center; justify-content: center; font-size: 22rpx; color: var(--muted); }
+.dopt-name { font-size: 24rpx; color: var(--ink); text-align: center; padding: 10rpx 4rpx; }
+
+/* 顾客预订申请审批 */
+.r-empty { padding: 36rpx; text-align: center; color: var(--muted); font-size: 26rpx; background: var(--card); border-radius: 24rpx; border: 2rpx solid var(--border); }
+.appr { background: var(--card); border: 2rpx solid var(--border); border-radius: 24rpx; padding: 24rpx 28rpx; margin-bottom: 20rpx; }
+.appr-top { display: flex; align-items: center; }
+.appr-date { font-size: 30rpx; font-weight: 600; color: var(--ink); letter-spacing: 2rpx; }
+.appr-people { margin-left: auto; font-size: 26rpx; color: var(--cinnabar); }
+.appr-tag { margin-left: 10rpx; padding: 2rpx 12rpx; font-size: 20rpx; color: #fff; background: #a63522; border-radius: 16rpx; letter-spacing: 1rpx; vertical-align: middle; }
+.appr-info { font-size: 26rpx; color: var(--ink-light); margin-top: 12rpx; }
+.appr-note { font-size: 24rpx; color: var(--muted); margin-top: 8rpx; }
+.appr-acts { display: flex; gap: 16rpx; justify-content: flex-end; margin-top: 20rpx; }
+.appr-podishes { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 16rpx; }
+.appr-pod { font-size: 24rpx; color: var(--ink-light); background: var(--card-soft); border: 2rpx solid var(--border); border-radius: 28rpx; padding: 4rpx 20rpx; }
+.po-tip { font-size: 24rpx; color: var(--muted); margin-bottom: 20rpx; }
+.po-row { display: flex; align-items: center; justify-content: space-between; padding: 16rpx 0; border-bottom: 2rpx solid var(--border); }
+.po-name { font-size: 28rpx; color: var(--ink); }
+.po-ctrl { display: flex; align-items: center; gap: 24rpx; }
+.po-minus, .po-plus { width: 60rpx; height: 60rpx; line-height: 56rpx; text-align: center; border-radius: 50%; border: 2rpx solid var(--border); color: var(--ink); font-size: 36rpx; }
+.po-qty { min-width: 40rpx; text-align: center; font-size: 30rpx; color: var(--cinnabar); }
+
+/* 排席详情弹窗 */
+.detail-modal { max-height: 76vh; overflow: auto; }
+.detail-tag { display: inline-block; font-size: 24rpx; color: #fff; background: var(--cinnabar); padding: 6rpx 20rpx; border-radius: 1998rpx; margin-bottom: 28rpx; }
+.detail-section { background: var(--paper); border-radius: 24rpx; padding: 24rpx 28rpx; margin-bottom: 28rpx; }
+.detail-row { display: flex; padding: 12rpx 0; font-size: 28rpx; }
+.detail-label { width: 112rpx; color: var(--muted); flex-shrink: 0; }
+.detail-value { flex: 1; color: var(--ink); word-break: break-all; }
+.detail-sec-title { font-size: 28rpx; color: var(--ink); font-weight: 600; margin-bottom: 16rpx; }
+.detail-dish { display: flex; justify-content: space-between; padding: 12rpx 0; border-bottom: 2rpx solid var(--border-light); font-size: 28rpx; }
+.detail-dish:last-child { border-bottom: none; }
+.detail-dish-name { color: var(--ink); }
+.detail-dish-qty { color: var(--cinnabar); font-weight: 500; }
+.detail-actions { display: flex; gap: 20rpx; justify-content: flex-end; margin-top: 8rpx; }
+.detail-actions .mbtn { padding: 12rpx 36rpx; font-size: 26rpx; }
